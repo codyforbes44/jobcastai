@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "@/assets/JobCastAI_Logo.png";
+import ThemeToggle from "./ThemeToggle";
 
 const navLinks = [
   { label: "How It Works", href: "#how-it-works" },
@@ -54,6 +55,7 @@ const Navbar = () => {
           {navLinks.map((link) =>
             renderLink(link, "text-sm text-muted-foreground hover:text-foreground transition-colors")
           )}
+          <ThemeToggle />
           {isHome ? (
             <a
               href="#contact"
