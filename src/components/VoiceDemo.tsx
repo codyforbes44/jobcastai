@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Mic, Radio, PhoneOff, Loader2 } from "lucide-react";
 import { useConversation } from "@elevenlabs/react";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import Section from "@/components/ui/Section";
@@ -13,17 +13,44 @@ const VoiceDemo = () => {
   const [isConnecting, setIsConnecting] = useState(false);
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([]);
   const { toast } = useToast();
+  const callIdRef = useRef<string | null>(null);
+  const startTimeRef = useRef<Date | null>(null);
 
   const conversation = useConversation({
     onConnect: () => console.log("Connected to voice agent"),
-    onDisconnect: () => console.log("Disconnected from agent"),
+    onDisconnect: async () => {
+      console.log("Disconnected from agent");
+      // Save call completion
+      if (callIdRef.current && startTimeRef.current) {
+        const duration = Math.round((Date.now() - startTimeRef.current.getTime()) / 1000);
+        await supabase
+          .from("voice_calls")
+          .update({ status: "completed", ended_at: new Date().toISOString(), duration_seconds: duration })
+          .eq("id", callIdRef.current);
+      }
+      callIdRef.current = null;
+      startTimeRef.current = null;
+    },
     onMessage: (message) => {
       if (message.role === "user" || message.role === "agent") {
-        setTranscript((prev) => [...prev, { role: message.role as "user" | "agent", text: message.message }]);
+        const entry = { role: message.role as "user" | "agent", text: message.message };
+        setTranscript((prev) => [...prev, entry]);
+        // Save transcript entry
+        if (callIdRef.current) {
+          supabase.from("voice_transcripts").insert({
+            call_id: callIdRef.current,
+            role: message.role,
+            content: message.message,
+          });
+        }
       }
     },
     onError: (error) => {
       console.error("Conversation error:", error);
+      // Mark call as failed
+      if (callIdRef.current) {
+        supabase.from("voice_calls").update({ status: "failed", ended_at: new Date().toISOString() }).eq("id", callIdRef.current);
+      }
       toast({ variant: "destructive", title: "Connection Error", description: "Failed to connect to the voice agent. Please try again." });
     },
   });
@@ -35,6 +62,18 @@ const VoiceDemo = () => {
       await navigator.mediaDevices.getUserMedia({ audio: true });
       const { data, error } = await supabase.functions.invoke("elevenlabs-conversation-token");
       if (error || !data?.token) throw new Error(error?.message || "No token received");
+
+      // Create voice call record
+      const { data: callData } = await supabase
+        .from("voice_calls")
+        .insert({ status: "in_progress" })
+        .select("id")
+        .single();
+      if (callData) {
+        callIdRef.current = callData.id;
+        startTimeRef.current = new Date();
+      }
+
       await conversation.startSession({ conversationToken: data.token, connectionType: "webrtc" });
     } catch (err) {
       console.error("Failed to start conversation:", err);

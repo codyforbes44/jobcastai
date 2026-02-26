@@ -1,16 +1,33 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { Send } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import Section from "@/components/ui/Section";
 import SectionHeader from "@/components/ui/SectionHeader";
 import CTAButton from "@/components/ui/CTAButton";
 
 const ContactForm = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    setLoading(true);
+    const formData = new FormData(e.currentTarget);
+    const { error } = await supabase.from("contact_submissions").insert({
+      name: formData.get("name") as string,
+      email: formData.get("email") as string,
+      company: (formData.get("company") as string) || null,
+      message: formData.get("message") as string,
+    });
+    setLoading(false);
+    if (error) {
+      toast({ variant: "destructive", title: "Error", description: "Failed to send message. Please try again." });
+    } else {
+      setSubmitted(true);
+    }
   };
 
   return (
@@ -47,12 +64,14 @@ const ContactForm = () => {
             <div className="grid sm:grid-cols-2 gap-4 md:gap-5">
               <input
                 type="text"
+                name="name"
                 placeholder="Your Name"
                 required
                 className="w-full px-4 py-3 min-h-[48px] rounded-lg bg-background/80 border border-border text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
               />
               <input
                 type="email"
+                name="email"
                 placeholder="Work Email"
                 required
                 className="w-full px-4 py-3 min-h-[48px] rounded-lg bg-background/80 border border-border text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
@@ -60,17 +79,19 @@ const ContactForm = () => {
             </div>
             <input
               type="text"
+              name="company"
               placeholder="Company Name"
-              required
               className="w-full px-4 py-3 min-h-[48px] rounded-lg bg-background/80 border border-border text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
             />
             <textarea
+              name="message"
               placeholder="Tell us about your hiring needs…"
+              required
               rows={4}
               className="w-full px-4 py-3 rounded-lg bg-background/80 border border-border text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm resize-none"
             />
-            <CTAButton type="submit" variant="primary" className="w-full">
-              Send Message
+            <CTAButton type="submit" variant="primary" className="w-full" disabled={loading}>
+              {loading ? "Sending…" : "Send Message"}
               <Send className="w-4 h-4" />
             </CTAButton>
           </form>
