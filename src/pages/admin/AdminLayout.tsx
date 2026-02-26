@@ -33,7 +33,7 @@ function AdminSidebar() {
   const collapsed = state === "collapsed";
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="offcanvas">
       <SidebarHeader className="p-4">
         {!collapsed && <img src={logo} alt="JobCast AI" className="h-6" />}
       </SidebarHeader>
