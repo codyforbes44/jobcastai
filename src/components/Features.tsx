@@ -71,7 +71,7 @@ const Features = () => {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="text-center mb-16"
         >
-          <p className="text-accent font-medium mb-3 uppercase tracking-widest text-sm">Capabilities</p>
+          <p className="text-primary font-medium mb-3 uppercase tracking-widest text-sm">Capabilities</p>
           <h2 className="text-3xl md:text-5xl font-display font-bold">
             Enterprise-Grade <span className="gradient-text">Voice AI</span>
           </h2>
@@ -89,10 +89,10 @@ const Features = () => {
               key={feature.title}
               custom={i}
               variants={cardVariants}
-              className="glass-card p-7 group hover:border-accent/40 transition-all duration-300"
+              className="glass-card p-7 group hover:border-primary/40 transition-all duration-300"
             >
-              <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mb-5 group-hover:glow-purple transition-shadow">
-                <feature.icon className="w-6 h-6 text-accent" />
+              <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-5 group-hover:glow-red transition-shadow">
+                <feature.icon className="w-6 h-6 text-primary" />
               </div>
               <h3 className="text-lg font-display font-semibold mb-2">{feature.title}</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">{feature.description}</p>

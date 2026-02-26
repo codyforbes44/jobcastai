@@ -53,7 +53,7 @@ const UseCases = () => {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="text-center mb-16"
         >
-          <p className="text-accent font-medium mb-3 uppercase tracking-widest text-sm">Who It's For</p>
+          <p className="text-primary font-medium mb-3 uppercase tracking-widest text-sm">Who It's For</p>
           <h2 className="text-3xl md:text-5xl font-display font-bold">
             Built for <span className="gradient-text">Every Hiring Team</span>
           </h2>
@@ -72,7 +72,7 @@ const UseCases = () => {
               variants={cardVariants}
               className="glass-card p-8 group hover:border-primary/40 transition-all"
             >
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 border border-primary/20 flex items-center justify-center mb-6 group-hover:glow-blue transition-shadow">
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-6 group-hover:glow-red transition-shadow">
                 <c.icon className="w-6 h-6 text-primary" />
               </div>
               <h3 className="text-xl font-display font-semibold mb-1">{c.title}</h3>
