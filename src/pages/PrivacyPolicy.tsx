@@ -1,16 +1,23 @@
 import { motion } from "framer-motion";
+import usePageMeta from "@/hooks/usePageMeta";
 
 const PrivacyPolicy = () => {
+  usePageMeta({
+    title: "Privacy Policy — JobCastAI",
+    description: "Learn how JobCastAI collects, uses, and protects your personal data when using our AI voice screening platform.",
+    canonical: "https://jobcastai.lovable.app/privacy",
+  });
+
   return (
-    <section className="pt-32 pb-24">
+    <section className="pt-24 md:pt-32 pb-16 md:pb-24">
       <div className="container mx-auto px-4 max-w-3xl">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">Privacy Policy</h1>
-          <p className="text-muted-foreground mb-12">Last updated: February 26, 2026</p>
+          <h1 className="text-3xl md:text-5xl font-display font-bold mb-4">Privacy Policy</h1>
+          <p className="text-muted-foreground mb-10 md:mb-12">Last updated: February 26, 2026</p>
 
           <div className="prose prose-sm max-w-none space-y-8 text-foreground/90">
             <div>

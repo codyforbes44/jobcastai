@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "@/assets/JobCastAI_Logo.png";
@@ -18,12 +18,28 @@ const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
   const isHome = pathname === "/";
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 20);
+    const handler = () => {
+      setScrolled(window.scrollY > 20);
+      if (mobileOpen) setMobileOpen(false);
+    };
     window.addEventListener("scroll", handler);
     return () => window.removeEventListener("scroll", handler);
-  }, []);
+  }, [mobileOpen]);
+
+  // Close on outside click
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(e.target as Node)) {
+        setMobileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [mobileOpen]);
 
   const renderLink = (link: { label: string; href: string }, className: string, onClick?: () => void) =>
     isHome ? (
@@ -38,6 +54,8 @@ const Navbar = () => {
 
   return (
     <motion.nav
+      role="navigation"
+      aria-label="Main navigation"
       initial={{ y: -80 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
@@ -45,9 +63,9 @@ const Navbar = () => {
         scrolled ? "bg-background/80 backdrop-blur-xl border-b border-border/50" : "bg-transparent"
       }`}
     >
-      <div className="container mx-auto flex items-center justify-between h-16 px-4">
+      <div className="container mx-auto flex items-center justify-between h-16 px-4" ref={mobileMenuRef}>
         <Link to="/" className="flex items-center gap-2">
-          <img src={logo} alt="JobCastAI" className="h-8" />
+          <img src={logo} alt="JobCastAI logo — AI Voice Recruiting" className="h-8" />
         </Link>
 
         {/* Desktop */}
@@ -59,14 +77,14 @@ const Navbar = () => {
           {isHome ? (
             <a
               href="#contact"
-              className="px-5 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+              className="px-5 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors min-h-[44px] flex items-center"
             >
               Book a Call
             </a>
           ) : (
             <Link
               to="/#contact"
-              className="px-5 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+              className="px-5 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors min-h-[44px] flex items-center"
             >
               Book a Call
             </Link>
@@ -76,28 +94,40 @@ const Navbar = () => {
         {/* Mobile toggle */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden text-foreground"
+          className="md:hidden text-foreground min-w-[44px] min-h-[44px] flex items-center justify-center"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
         >
           {mobileOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
       {/* Mobile menu */}
-      {mobileOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border/50 px-4 pb-4"
-        >
-          {navLinks.map((link) =>
-            renderLink(
-              link,
-              "block py-3 text-muted-foreground hover:text-foreground transition-colors",
-              () => setMobileOpen(false)
-            )
-          )}
-        </motion.div>
-      )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            id="mobile-menu"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
+            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border/50 px-4 pb-4 overflow-hidden"
+          >
+            {navLinks.map((link) =>
+              renderLink(
+                link,
+                "block py-3 text-muted-foreground hover:text-foreground transition-colors min-h-[44px] flex items-center",
+                () => setMobileOpen(false)
+              )
+            )}
+            <div className="flex items-center justify-between pt-2 border-t border-border/30 mt-2">
+              <span className="text-xs text-muted-foreground">Theme</span>
+              <ThemeToggle />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.nav>
   );
 };

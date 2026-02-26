@@ -11,9 +11,9 @@ const Layout = () => {
   }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground scroll-pt-16">
       <Navbar />
-      <main>
+      <main role="main">
         <Outlet />
       </main>
       <Footer />
