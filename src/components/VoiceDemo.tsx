@@ -15,7 +15,7 @@ const VoiceDemo = () => {
   const { toast } = useToast();
 
   const conversation = useConversation({
-    onConnect: () => console.log("Connected to ElevenLabs agent"),
+    onConnect: () => console.log("Connected to voice agent"),
     onDisconnect: () => console.log("Disconnected from agent"),
     onMessage: (message) => {
       if (message.role === "user" || message.role === "agent") {
@@ -128,7 +128,7 @@ const VoiceDemo = () => {
         </div>
 
         <p className="text-xs text-muted-foreground/50 mt-4">
-          Voice demo powered by ElevenLabs Conversational AI
+          Voice demo powered by Conversational AI
         </p>
       </motion.div>
     </Section>
