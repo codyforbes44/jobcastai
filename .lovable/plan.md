@@ -1,168 +1,158 @@
 
-# Best-in-Class SEO, GEO, AEO + Mobile-First UX Refactor
+
+# Admin Dashboard & Authentication System
 
 ## Overview
-Comprehensive overhaul across three pillars: (1) Search Engine Optimization, Generative Engine Optimization, and Answer Engine Optimization via structured data, semantic HTML, and rich metadata; (2) Global component architecture for consistency and reusability; (3) Mobile-first responsive refactor across all sections.
+Build a full authentication system with user profiles and an admin-only dashboard for managing voice call logs, contact form submissions, and users. The public-facing landing page remains unchanged.
+
+## Architecture
+
+```text
+/                  --> Public landing page (unchanged)
+/auth              --> Login / Sign-up page
+/admin             --> Protected admin dashboard
+/admin/calls       --> Voice call logs & transcripts
+/admin/contacts    --> Contact form submissions
+/admin/users       --> User management
+/reset-password    --> Password reset page
+```
 
 ---
 
-## 1. SEO / GEO / AEO Implementation
+## Phase 1: Database Schema
 
-### 1a. index.html -- Rich Meta & Structured Data
-- Add canonical URL: `<link rel="canonical" href="https://jobcastai.lovable.app/" />`
-- Add `theme-color` meta tag
-- Add JSON-LD structured data scripts for:
-  - **Organization** schema (name, url, logo, sameAs for socials)
-  - **WebSite** schema with SearchAction
-  - **SoftwareApplication** schema (AI voice recruiting tool)
-  - **FAQPage** schema (inject top Q&A pairs for AEO/GEO snippet capture)
-- Remove `class="dark"` from `<html>` (theme is handled by `next-themes`)
-- Add `lang="en"` attribute (already present)
+### Tables to create:
 
-### 1b. Create SEO Head Component (src/components/SEOHead.tsx)
-- Reusable `<Helmet>`-style component using `react-helmet-async` or raw `document.head` manipulation
-- Actually, since this is a Vite SPA, create a simple `usePageMeta` hook that sets `document.title` and meta description per page
-- Props: `title`, `description`, `canonical`, `ogImage`, `noindex`
-- Used in each page component for unique per-page metadata
+1. **profiles** - stores user display info
+   - `id` (uuid, FK to auth.users, PK)
+   - `full_name` (text)
+   - `company` (text, nullable)
+   - `avatar_url` (text, nullable)
+   - `created_at`, `updated_at`
+   - Auto-created via trigger on signup
 
-### 1c. Semantic HTML Refactor (all section components)
-- Replace generic `<div>` wrappers with semantic elements: `<article>`, `<section>` (already used), `<nav>`, `<header>`, `<aside>`
-- Add proper heading hierarchy: single `<h1>` per page, `<h2>` for sections, `<h3>` for cards
-- Add `aria-label` attributes to interactive sections
-- Add `alt` text improvements on images and icons
-- Add `role="navigation"` and `aria-label` to Navbar
-- Add `<address>` element in Footer for contact info
+2. **user_roles** - admin role management
+   - `id` (uuid, PK)
+   - `user_id` (uuid, FK to auth.users)
+   - `role` (app_role enum: admin, user)
+   - Unique constraint on (user_id, role)
 
-### 1d. Sitemap (public/sitemap.xml)
-- Static XML sitemap covering `/`, `/privacy`, `/terms`, `/cookies`
-- Reference the published URL `https://jobcastai.lovable.app`
+3. **voice_calls** - logs every voice demo session
+   - `id` (uuid, PK)
+   - `user_id` (uuid, nullable FK to auth.users) - null for anonymous demo users
+   - `caller_name` (text, nullable)
+   - `status` (text: completed, in_progress, failed)
+   - `duration_seconds` (integer, nullable)
+   - `started_at`, `ended_at` (timestamptz)
+   - `metadata` (jsonb, nullable) - for any extra agent data
 
-### 1e. robots.txt Update
-- Add `Sitemap: https://jobcastai.lovable.app/sitemap.xml`
-- Add `Host: https://jobcastai.lovable.app`
-- Keep existing allow rules for social crawlers
+4. **voice_transcripts** - individual transcript entries per call
+   - `id` (uuid, PK)
+   - `call_id` (uuid, FK to voice_calls)
+   - `role` (text: user, agent)
+   - `content` (text)
+   - `timestamp` (timestamptz)
 
-### 1f. FAQ Section for AEO/GEO (src/components/FAQ.tsx)
-- New FAQ accordion section before ContactForm
-- Common questions about AI voice screening, pricing, data privacy, integration
-- Matches the FAQPage JSON-LD schema for direct Answer Engine snippet capture
-- Uses existing Radix accordion component
+5. **contact_submissions** - persists contact form data
+   - `id` (uuid, PK)
+   - `name` (text)
+   - `email` (text)
+   - `company` (text, nullable)
+   - `message` (text)
+   - `status` (text: new, reviewed, responded) default 'new'
+   - `created_at`
 
----
+### Security functions:
+- `has_role(uuid, app_role)` - security definer function to check admin status without RLS recursion
 
-## 2. Global Component Architecture
-
-### 2a. Section Wrapper Component (src/components/ui/Section.tsx)
-- Reusable wrapper: accepts `id`, `className`, `background` (with/without decorative blurs), `padding` variant (default/tight/none)
-- Standardizes vertical spacing (py-16 md:py-24 lg:py-32), container centering, and background orb patterns
-- Replace per-component `<section className="py-24 md:py-32 relative">` patterns with `<Section>`
-
-### 2b. Section Header Component (src/components/ui/SectionHeader.tsx)
-- Reusable: accepts `eyebrow`, `title`, `highlightedText`, `description`
-- Standardizes the repeated pattern of uppercase eyebrow + bold heading + gradient span + optional description
-- Includes Framer Motion scroll animation built-in
-- Used across HowItWorks, Features, VoiceDemo, UseCases, Testimonials, Stats, ContactForm
-
-### 2c. Feature Card Component (src/components/ui/FeatureCard.tsx)
-- Shared card for Features, HowItWorks, UseCases
-- Props: `icon`, `title`, `description`, `step` (optional number label), `tagline` (optional)
-- Includes glass-card styling, hover states, icon container, and consistent spacing
-
-### 2d. CTA Button Component (src/components/ui/CTAButton.tsx)
-- Two variants: `primary` (gradient bg) and `outline` (border only)
-- Used in Hero CTAs, Navbar "Book a Call", ContactForm submit
-- Consistent sizing, hover states, and responsive behavior
+### RLS Policies:
+- **profiles**: Users read/update own; admins read all
+- **user_roles**: Admins read all; no public write
+- **voice_calls / voice_transcripts**: Admins read all
+- **contact_submissions**: Admins read/update all; anonymous insert allowed (for the public form)
 
 ---
 
-## 3. Mobile-First Responsive Refactor
+## Phase 2: Authentication
 
-### 3a. Layout.tsx
-- Add `scroll-padding-top` for fixed navbar offset on anchor links
-- Set `<main>` with proper landmark role
+### Pages & Components:
+- `/auth` page with login/signup tabs
+- `/reset-password` page for password recovery
+- `AuthProvider` context wrapping the app for session state
+- `ProtectedRoute` component that checks admin role before rendering dashboard routes
 
-### 3b. Navbar.tsx -- Mobile UX Improvements
-- Add ThemeToggle inside mobile menu (already done on desktop)
-- Smooth slide-down animation for mobile menu with backdrop
-- Close mobile menu on outside click / scroll
-- Add `aria-expanded`, `aria-controls` for accessibility
-- Touch-friendly tap targets (min 44px)
+### Auth flow:
+- Email/password signup creates profile via DB trigger
+- First admin seeded manually via SQL or edge function
+- Non-admin users see a "not authorized" message if they try to access `/admin`
 
-### 3c. Hero.tsx -- Mobile-First
-- Stack layout: reduce font sizes for mobile (`text-3xl` base, `md:text-5xl`, `lg:text-7xl`)
-- Full-width CTA buttons on mobile (`w-full sm:w-auto`)
-- Reduce logo size on mobile
-- Adjust background orb sizes for mobile (smaller, less blur)
+---
 
-### 3d. HowItWorks.tsx -- Mobile-First
-- Single-column on mobile, 3-col on `md:`
-- Add visual step connector line between cards on mobile (vertical line)
-- Reduce padding on mobile cards
+## Phase 3: Admin Dashboard
 
-### 3e. Features.tsx -- Mobile-First
-- Single-column on mobile, 2-col on `sm:`, 3-col on `lg:`
-- Smaller icon containers on mobile
-- Tighter card padding on mobile (`p-5` vs `p-7`)
+### Layout:
+- Sidebar navigation (using existing shadcn sidebar components) with sections: Overview, Voice Calls, Contacts, Users
+- Header with user avatar, theme toggle, and logout
+- Responsive -- collapsible sidebar on mobile
 
-### 3f. VoiceDemo.tsx -- Mobile-First
-- Full-width card on mobile with reduced padding
-- Smaller mic button on mobile (w-16 h-16 vs w-20 h-20)
-- Transcript area with reduced min-height on mobile
+### Dashboard Pages:
 
-### 3g. UseCases.tsx -- Mobile-First
-- Single-column stack on mobile, 3-col on `md:`
-- Horizontal scroll option on mobile (optional carousel)
+**Overview (`/admin`)**
+- Summary cards: total calls, total contacts (new), total users
+- Recent activity feed
 
-### 3h. Testimonials.tsx -- Mobile-First
-- Reduce quote text size on mobile
-- Larger touch targets for navigation dots and arrows
-- Swipe gesture support (already using framer-motion, add drag)
+**Voice Calls (`/admin/calls`)**
+- Table listing all voice calls: date, caller, duration, status
+- Click a row to expand and view full transcript
+- Filter by date range and status
+- Audio playback placeholder (for future integration)
 
-### 3i. Stats.tsx -- Mobile-First
-- Stack vertically on mobile with dividers between stats
-- Reduce counter font size on mobile
+**Contact Submissions (`/admin/contacts`)**
+- Table of all form submissions: date, name, email, company, status
+- Click to view full message
+- Update status (new / reviewed / responded)
 
-### 3j. ContactForm.tsx -- Mobile-First
-- Single-column form fields on mobile (already using `sm:grid-cols-2`)
-- Larger input touch targets (min-h-12)
-- Sticky submit button at bottom on mobile (optional)
+**User Management (`/admin/users`)**
+- Table of all users with profile info and role
+- Promote/demote admin role
+- View user details
 
-### 3k. Footer.tsx -- Mobile-First
-- Stack all sections vertically on mobile (already done)
-- Increase tap target sizes for legal links and social icons
+---
+
+## Phase 4: Refactoring & Wiring
+
+### Contact Form:
+- Refactor `ContactForm.tsx` to save submissions to the `contact_submissions` table instead of just toggling local state
+
+### Voice Demo:
+- Refactor `VoiceDemo.tsx` to log call sessions and transcript entries to `voice_calls` and `voice_transcripts` tables on session end
+
+### Routing:
+- Add new routes in `App.tsx` for `/auth`, `/admin/*`, `/reset-password`
+- Admin routes wrapped in `ProtectedRoute`
+- Public routes remain in existing `Layout`
 
 ---
 
 ## Technical Details
 
-### Files Created
-1. `src/components/SEOHead.tsx` -- per-page meta/title hook
-2. `src/components/ui/Section.tsx` -- reusable section wrapper
-3. `src/components/ui/SectionHeader.tsx` -- reusable section header with animation
-4. `src/components/ui/FeatureCard.tsx` -- shared card component
-5. `src/components/ui/CTAButton.tsx` -- shared CTA button
-6. `src/components/FAQ.tsx` -- FAQ accordion section
-7. `public/sitemap.xml` -- static sitemap
+### New files to create:
+- `src/contexts/AuthContext.tsx` - auth provider with session management
+- `src/components/ProtectedRoute.tsx` - admin route guard
+- `src/pages/Auth.tsx` - login/signup page
+- `src/pages/ResetPassword.tsx` - password reset page
+- `src/pages/admin/AdminLayout.tsx` - sidebar + header layout
+- `src/pages/admin/Dashboard.tsx` - overview page
+- `src/pages/admin/VoiceCalls.tsx` - call logs page
+- `src/pages/admin/CallDetail.tsx` - single call transcript view
+- `src/pages/admin/Contacts.tsx` - contact submissions page
+- `src/pages/admin/Users.tsx` - user management page
 
-### Files Modified
-1. `index.html` -- structured data (JSON-LD), canonical, theme-color, remove dark class
-2. `public/robots.txt` -- add sitemap reference
-3. `src/pages/Index.tsx` -- add FAQ section, use SEOHead
-4. `src/pages/PrivacyPolicy.tsx` -- use SEOHead with unique meta
-5. `src/pages/TermsOfService.tsx` -- use SEOHead with unique meta
-6. `src/pages/CookiePolicy.tsx` -- use SEOHead with unique meta
-7. `src/components/Layout.tsx` -- scroll-padding, semantic landmarks
-8. `src/components/Navbar.tsx` -- ARIA attributes, mobile UX, close-on-scroll
-9. `src/components/Hero.tsx` -- mobile-first sizing, semantic h1, Section/SectionHeader
-10. `src/components/HowItWorks.tsx` -- refactor to global components, mobile layout
-11. `src/components/Features.tsx` -- refactor to global components, mobile layout
-12. `src/components/VoiceDemo.tsx` -- mobile sizing, Section wrapper
-13. `src/components/UseCases.tsx` -- refactor to global components, mobile layout
-14. `src/components/Testimonials.tsx` -- mobile touch targets, swipe support
-15. `src/components/Stats.tsx` -- mobile stack layout, Section wrapper
-16. `src/components/ContactForm.tsx` -- mobile form UX, Section wrapper
-17. `src/components/Footer.tsx` -- semantic HTML, mobile tap targets
+### Files to modify:
+- `src/App.tsx` - add auth provider + new routes
+- `src/components/ContactForm.tsx` - persist to DB
+- `src/components/VoiceDemo.tsx` - log calls/transcripts to DB
 
-### No New Dependencies Required
-- All features use existing libraries (framer-motion, radix-ui accordion, react-router-dom)
-- JSON-LD is injected as raw script tags in index.html (static) and via useEffect (dynamic per-page)
+### Database migrations:
+- 1 migration: create enum, tables, trigger, helper function, and RLS policies
+
