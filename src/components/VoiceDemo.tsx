@@ -31,16 +31,46 @@ const VoiceDemo = () => {
       callIdRef.current = null;
       startTimeRef.current = null;
     },
-    onMessage: (message) => {
-      if (message.role === "user" || message.role === "agent") {
-        const entry = { role: message.role as "user" | "agent", text: message.message };
-        setTranscript((prev) => [...prev, entry]);
-        // Save transcript entry
+    onMessage: (message: any) => {
+      let role: "user" | "agent" | null = null;
+      let text: string | null = null;
+
+      if (message.type === "user_transcript" && message.user_transcription_event?.user_transcript) {
+        role = "user";
+        text = message.user_transcription_event.user_transcript;
+      } else if (message.type === "agent_response" && message.agent_response_event?.agent_response) {
+        role = "agent";
+        text = message.agent_response_event.agent_response;
+      } else if (message.type === "agent_response_correction" && message.agent_response_correction_event?.corrected_agent_response) {
+        // Replace last agent entry with corrected version
+        role = "agent";
+        text = message.agent_response_correction_event.corrected_agent_response;
+        setTranscript((prev) => {
+          const updated = [...prev];
+          let lastAgentIdx = -1;
+          for (let i = updated.length - 1; i >= 0; i--) {
+            if (updated[i].role === "agent") { lastAgentIdx = i; break; }
+          }
+          if (lastAgentIdx >= 0) updated[lastAgentIdx] = { role: "agent", text };
+          return updated;
+        });
+        if (callIdRef.current && text) {
+          supabase.from("voice_transcripts").insert({
+            call_id: callIdRef.current,
+            role: "agent",
+            content: text,
+          });
+        }
+        return;
+      }
+
+      if (role && text) {
+        setTranscript((prev) => [...prev, { role, text: text! }]);
         if (callIdRef.current) {
           supabase.from("voice_transcripts").insert({
             call_id: callIdRef.current,
-            role: message.role,
-            content: message.message,
+            role,
+            content: text,
           });
         }
       }
