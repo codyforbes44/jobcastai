@@ -43,7 +43,6 @@ const Dashboard = () => {
         totalUsers: users.count ?? 0,
       });
 
-      // Build daily aggregation for last 30 days
       const days: Record<string, DailyData> = {};
       for (let i = 29; i >= 0; i--) {
         const key = format(subDays(new Date(), i), "yyyy-MM-dd");
@@ -77,34 +76,33 @@ const Dashboard = () => {
   ];
 
   return (
-    <div className="space-y-8">
-      <h2 className="text-2xl font-display font-bold">Overview</h2>
+    <div className="space-y-6">
+      <h2 className="text-xl sm:text-2xl font-display font-bold">Overview</h2>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
         {statCards.map((c) => (
           <Card key={c.label}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{c.label}</CardTitle>
-              <c.icon className="h-5 w-5 text-muted-foreground" />
+            <CardHeader className="flex flex-row items-center justify-between pb-2 px-4 pt-4">
+              <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">{c.label}</CardTitle>
+              <c.icon className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
             </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">{c.value}</div>
+            <CardContent className="px-4 pb-4">
+              <div className="text-2xl sm:text-3xl font-bold">{c.value}</div>
               {c.sub && <p className="text-xs text-muted-foreground mt-1">{c.sub}</p>}
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Voice Calls Area Chart */}
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base font-medium">Voice Calls — Last 30 Days</CardTitle>
+          <CardHeader className="px-4 pt-4 pb-2">
+            <CardTitle className="text-sm sm:text-base font-medium">Voice Calls — 30 Days</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="h-64">
+          <CardContent className="px-2 sm:px-4 pb-4">
+            <div className="h-48 sm:h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+                <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                   <defs>
                     <linearGradient id="callGradient" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
@@ -112,56 +110,29 @@ const Dashboard = () => {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} className="text-muted-foreground" interval="preserveStartEnd" />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} className="text-muted-foreground" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "0.5rem",
-                      fontSize: 13,
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="calls"
-                    stroke="hsl(var(--primary))"
-                    strokeWidth={2}
-                    fill="url(#callGradient)"
-                    name="Calls"
-                  />
+                  <XAxis dataKey="date" tick={{ fontSize: 10 }} className="text-muted-foreground" interval="preserveStartEnd" />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 10 }} className="text-muted-foreground" />
+                  <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "0.5rem", fontSize: 12 }} />
+                  <Area type="monotone" dataKey="calls" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#callGradient)" name="Calls" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
 
-        {/* Contact Submissions Bar Chart */}
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base font-medium">Contact Submissions — Last 30 Days</CardTitle>
+          <CardHeader className="px-4 pt-4 pb-2">
+            <CardTitle className="text-sm sm:text-base font-medium">Submissions — 30 Days</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="h-64">
+          <CardContent className="px-2 sm:px-4 pb-4">
+            <div className="h-48 sm:h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+                <BarChart data={chartData} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} className="text-muted-foreground" interval="preserveStartEnd" />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} className="text-muted-foreground" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "0.5rem",
-                      fontSize: 13,
-                    }}
-                  />
-                  <Bar
-                    dataKey="contacts"
-                    fill="hsl(var(--primary))"
-                    radius={[4, 4, 0, 0]}
-                    name="Submissions"
-                  />
+                  <XAxis dataKey="date" tick={{ fontSize: 10 }} className="text-muted-foreground" interval="preserveStartEnd" />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 10 }} className="text-muted-foreground" />
+                  <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "0.5rem", fontSize: 12 }} />
+                  <Bar dataKey="contacts" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Submissions" />
                 </BarChart>
               </ResponsiveContainer>
             </div>

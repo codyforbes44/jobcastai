@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogIn, LayoutDashboard } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "@/assets/JobCastAI_Logo.png";
 import ThemeToggle from "./ThemeToggle";
+import { useAuth } from "@/contexts/AuthContext";
 
 const navLinks = [
   { label: "How It Works", href: "#how-it-works" },
@@ -19,6 +20,7 @@ const Navbar = () => {
   const { pathname } = useLocation();
   const isHome = pathname === "/";
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const { user, isLoading: authLoading } = useAuth();
 
   useEffect(() => {
     const handler = () => {
@@ -68,12 +70,30 @@ const Navbar = () => {
           <img src={logo} alt="JobCastAI logo — AI Voice Recruiting" className="h-8" />
         </Link>
 
-        {/* Desktop */}
         <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) =>
             renderLink(link, "text-sm text-muted-foreground hover:text-foreground transition-colors")
           )}
           <ThemeToggle />
+          {!authLoading && (
+            user ? (
+              <Link
+                to="/admin"
+                className="px-4 py-2 rounded-lg bg-secondary text-secondary-foreground text-sm font-medium hover:bg-secondary/80 transition-colors min-h-[44px] flex items-center gap-2"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Dashboard
+              </Link>
+            ) : (
+              <Link
+                to="/auth"
+                className="px-4 py-2 rounded-lg border border-border text-sm font-medium text-foreground hover:bg-muted transition-colors min-h-[44px] flex items-center gap-2"
+              >
+                <LogIn className="h-4 w-4" />
+                Login
+              </Link>
+            )
+          )}
           {isHome ? (
             <a
               href="#contact"
@@ -119,6 +139,27 @@ const Navbar = () => {
                 link,
                 "block py-3 text-muted-foreground hover:text-foreground transition-colors min-h-[44px] flex items-center",
                 () => setMobileOpen(false)
+              )
+            )}
+            {!authLoading && (
+              user ? (
+                <Link
+                  to="/admin"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 py-3 text-muted-foreground hover:text-foreground transition-colors min-h-[44px]"
+                >
+                  <LayoutDashboard className="h-4 w-4" />
+                  Dashboard
+                </Link>
+              ) : (
+                <Link
+                  to="/auth"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 py-3 text-muted-foreground hover:text-foreground transition-colors min-h-[44px]"
+                >
+                  <LogIn className="h-4 w-4" />
+                  Login
+                </Link>
               )
             )}
             <div className="flex items-center justify-between pt-2 border-t border-border/30 mt-2">
