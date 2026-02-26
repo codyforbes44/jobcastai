@@ -37,6 +37,23 @@ const Counter = ({ target, suffix }: { target: number; suffix: string }) => {
   );
 };
 
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.2 },
+  },
+};
+
+const statVariants = {
+  hidden: { opacity: 0, scale: 0.8, y: 30 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
+  },
+};
+
 const Stats = () => {
   return (
     <section className="py-24 md:py-32 relative">
@@ -45,20 +62,20 @@ const Stats = () => {
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
-        <div className="grid md:grid-cols-3 gap-12 max-w-4xl mx-auto text-center">
-          {stats.map((stat, i) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.15 }}
-            >
+        <motion.div
+          className="grid md:grid-cols-3 gap-12 max-w-4xl mx-auto text-center"
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+        >
+          {stats.map((stat) => (
+            <motion.div key={stat.label} variants={statVariants}>
               <Counter target={stat.value} suffix={stat.suffix} />
               <p className="text-muted-foreground mt-2 text-sm font-medium">{stat.label}</p>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
