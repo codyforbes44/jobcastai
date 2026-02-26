@@ -75,17 +75,6 @@ const Footer = () => {
         {/* Bottom bar */}
         <address className="mt-10 pt-6 border-t border-border/30 text-center text-xs text-muted-foreground/60 not-italic">
           <p>© {new Date().getFullYear()} JobCastAI. All rights reserved.</p>
-          <p className="mt-1">
-            Powered by{" "}
-            <a
-              href="https://applyai.jobs"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary/60 hover:text-primary transition-colors"
-            >
-              ApplyAI.jobs
-            </a>
-          </p>
         </address>
       </div>
     </footer>
