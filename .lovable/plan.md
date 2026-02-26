@@ -1,74 +1,79 @@
 
-# JobCastAI — AI Voice Recruiting Agent Showcase
+
+# Rebrand JobCastAI with New Logo and Color Palette
 
 ## Overview
-A stunning marketing website with an interactive AI voice demo, positioning JobCastAI as a white-label provider of AI voice recruiting technology (powered by ApplyAI.jobs). Dark, modern design with smooth animations.
+Replace the current logo with the uploaded JobCastAI logo image and restyle the entire application using the new brand colors:
+- **#E30613** (Red) -- primary brand color
+- **#2C2C2C** (Dark Charcoal) -- text and dark surfaces
+- **#8A8A8A** (Gray) -- muted/secondary text
+
+The current dark-themed blue/purple design will shift to a **clean, professional light theme** that matches the logo's white-background aesthetic.
 
 ---
 
-## Pages & Sections
+## 1. Replace the Logo
 
-### 1. Hero Section
-- Full-screen hero with the JobCastAI logo (uploaded)
-- Bold headline: "AI Voice Agents That Screen Candidates While You Sleep"
-- Animated waveform/pulse visual suggesting voice AI
-- Two CTAs: **"Try Live Demo"** (scrolls to demo) and **"Book a Call"** (links out or opens form)
+- Copy `user-uploads://IMG_4788.png` to `src/assets/JobCastAI_Logo.png` (overwrite existing)
+- The logo is already imported in Navbar, Hero, and Footer -- no import changes needed
 
-### 2. How It Works
-- 3-step visual flow with icons and brief descriptions:
-  1. **Post Your Job** — AI agent gets your job requirements
-  2. **Candidates Call In** — 24/7 automated voice screening interviews
-  3. **Get Ranked Results** — Scored candidates delivered to your ATS
-- Subtle scroll animations
+## 2. Restyle the Theme (src/index.css)
 
-### 3. Key Features Grid
-- Cards highlighting white-labeled ApplyAI capabilities:
-  - 🎙️ Natural voice conversations (not robotic IVR)
-  - 🛡️ Built-in fraud & catfishing detection
-  - 🌍 Multilingual support
-  - 📊 Real-time candidate scoring & ranking
-  - 🔗 ATS/CRM integrations
-  - ⏰ 24/7 availability, zero wait times
+Update all CSS custom properties to a light theme built around the brand colors:
 
-### 4. Interactive Voice Demo Section
-- Prominent section inviting visitors to "Talk to Our AI Recruiter"
-- Animated microphone button with pulsing ring effect
-- Live voice conversation using ElevenLabs Conversational AI agent
-- Shows real-time transcript of the conversation
-- Status indicators (listening, speaking, connected)
-- *Note: Requires backend (Lovable Cloud) for secure ElevenLabs API token generation*
+| Token | Current (dark blue/purple) | New Value |
+|-------|---------------------------|-----------|
+| `--background` | Dark navy | White (`0 0% 100%`) |
+| `--foreground` | Light gray | Charcoal (`0 0% 17%` = #2C2C2C) |
+| `--primary` | Electric blue | Red (`0 89% 45%` = #E30613) |
+| `--secondary` | Purple | Charcoal (`0 0% 17%`) |
+| `--muted` | Dark navy | Light gray (`0 0% 96%`) |
+| `--muted-foreground` | Dim gray | Gray (`0 0% 54%` = #8A8A8A) |
+| `--accent` | Purple | Red (same as primary) |
+| `--card` | Dark card | White/near-white |
+| `--border` | Dark border | Light gray border |
+| `--ring` | Blue | Red |
 
-### 5. Use Cases / Who It's For
-- Tab-based or card layout showing value for each audience:
-  - **Staffing Agencies** — Scale screening without scaling headcount
-  - **Enterprise HR** — Handle thousands of applicants consistently
-  - **SMBs** — Enterprise-grade recruiting on a small budget
+Remove `class="dark"` from `index.html`.
 
-### 6. Stats / Social Proof
-- Animated counter section with impressive metrics (placeholder numbers):
-  - "10,000+ interviews conducted"
-  - "85% faster time-to-screen"
-  - "95% candidate satisfaction"
+## 3. Update Utility Classes (src/index.css)
 
-### 7. Pricing / CTA Section
-- Simple "Contact Us for Custom Pricing" with a lead capture form (name, email, company, message)
-- No backend needed — form can use a mailto or be wired to a service later
+- `.gradient-text` -- red-to-charcoal gradient instead of blue-to-purple
+- `.glow-blue` / `.glow-purple` -- replace with `.glow-red` using #E30613
+- `.glass-card` -- adjust for light theme (lighter backdrop, subtle border)
 
-### 8. Footer
-- JobCastAI logo, navigation links, "Powered by ApplyAI.jobs" attribution
-- Social media icon placeholders
+## 4. Update Component Styles
+
+Components reference `gradient-text`, `glass-card`, and theme tokens. Most will adapt automatically via CSS variables, but a few need direct updates:
+
+- **Hero.tsx**: Background gradient orbs change from blue/purple to red/charcoal tints. Voice wave gradient updates. CTA button gradient uses red shades.
+- **Navbar.tsx**: Background blur adapts via CSS variables. "Book a Call" button uses primary (red).
+- **HowItWorks.tsx, Features.tsx, UseCases.tsx**: Icon accent colors and card hover states shift to red/charcoal via primary token.
+- **VoiceDemo.tsx**: Mic button gradient changes from blue/purple to red. Connected state pulse uses red.
+- **Testimonials.tsx**: Accent label and avatar gradient update to red/charcoal.
+- **Stats.tsx**: Background shape color updates.
+- **ContactForm.tsx**: Submit button and focus ring styles use red.
+- **Footer.tsx**: Border and link hover colors adapt via tokens.
+
+## 5. Tailwind Config (tailwind.config.ts)
+
+No structural changes needed -- colors are driven by CSS variables. The `keyframes` and `animation` entries remain the same.
 
 ---
 
-## Design Direction
-- **Dark theme** with deep navy/charcoal backgrounds
-- **Accent colors**: Electric blue and vibrant purple gradients
-- Glassmorphism cards with subtle borders
-- Smooth scroll animations and micro-interactions
-- Modern sans-serif typography
-- Mobile-responsive throughout
+## Technical Details
 
-## Technical Notes
-- **Frontend only** for the initial build (no backend needed for the marketing site)
-- The live voice demo section will need **Lovable Cloud / Supabase** + an **ElevenLabs API key** to function — we'll set that up as a follow-up step
-- All content is static/hardcoded — no database needed
+### Files Modified
+1. `src/assets/JobCastAI_Logo.png` -- replaced with uploaded logo
+2. `index.html` -- remove `class="dark"` from `<html>`
+3. `src/index.css` -- full CSS variable overhaul + utility class updates
+4. `src/components/Hero.tsx` -- gradient orb colors, CTA gradient, wave colors
+5. `src/components/VoiceDemo.tsx` -- mic button gradient
+6. `src/components/Testimonials.tsx` -- accent color references
+7. `src/components/Features.tsx` -- any hardcoded color references
+8. `src/components/Stats.tsx` -- background shape color
+9. `src/components/ContactForm.tsx` -- button gradient if hardcoded
+
+### Approach
+The majority of the restyle happens in `src/index.css` by changing CSS custom properties. Components using Tailwind's `bg-primary`, `text-primary`, `text-muted-foreground`, etc. will automatically pick up the new colors. Only components with hardcoded gradient classes (e.g., `from-primary to-accent`) or inline color values need individual edits.
+
