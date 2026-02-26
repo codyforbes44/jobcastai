@@ -4,7 +4,7 @@ import Features from "@/components/Features";
 import VoiceDemo from "@/components/VoiceDemo";
 import UseCases from "@/components/UseCases";
 
-import Stats from "@/components/Stats";
+
 import FAQ from "@/components/FAQ";
 import ContactForm from "@/components/ContactForm";
 import usePageMeta from "@/hooks/usePageMeta";
@@ -24,7 +24,6 @@ const Index = () => {
       <VoiceDemo />
       <UseCases />
       
-      <Stats />
       <FAQ />
       <ContactForm />
     </>
