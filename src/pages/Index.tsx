@@ -3,7 +3,7 @@ import HowItWorks from "@/components/HowItWorks";
 import Features from "@/components/Features";
 import VoiceDemo from "@/components/VoiceDemo";
 import UseCases from "@/components/UseCases";
-import Testimonials from "@/components/Testimonials";
+
 import Stats from "@/components/Stats";
 import FAQ from "@/components/FAQ";
 import ContactForm from "@/components/ContactForm";
@@ -23,7 +23,7 @@ const Index = () => {
       <Features />
       <VoiceDemo />
       <UseCases />
-      <Testimonials />
+      
       <Stats />
       <FAQ />
       <ContactForm />
