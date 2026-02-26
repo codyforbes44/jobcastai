@@ -1,0 +1,81 @@
+import { motion } from "framer-motion";
+import { Mic, ShieldCheck, Globe, BarChart3, Link2, Clock } from "lucide-react";
+
+const features = [
+  {
+    icon: Mic,
+    title: "Natural Voice Conversations",
+    description: "Human-like dialogue — not robotic IVR trees. Candidates feel heard, not processed.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Fraud & Catfishing Detection",
+    description: "Built-in AI safeguards verify candidate identity and flag suspicious behavior in real time.",
+  },
+  {
+    icon: Globe,
+    title: "Multilingual Support",
+    description: "Screen candidates in their preferred language — expanding your talent pool worldwide.",
+  },
+  {
+    icon: BarChart3,
+    title: "Real-Time Scoring & Ranking",
+    description: "Every conversation is analyzed instantly. Get ranked candidate lists with confidence scores.",
+  },
+  {
+    icon: Link2,
+    title: "ATS / CRM Integrations",
+    description: "Seamlessly push results into your existing HR stack — no manual data entry required.",
+  },
+  {
+    icon: Clock,
+    title: "24/7 Availability",
+    description: "Your AI recruiter never sleeps. Candidates can interview on their schedule, any time zone.",
+  },
+];
+
+const Features = () => {
+  return (
+    <section id="features" className="py-24 md:py-32 relative">
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-1/2 left-0 w-72 h-72 bg-accent/8 rounded-full blur-[100px]" />
+        <div className="absolute bottom-0 right-1/4 w-72 h-72 bg-primary/8 rounded-full blur-[100px]" />
+      </div>
+
+      <div className="container mx-auto px-4 relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-16"
+        >
+          <p className="text-accent font-medium mb-3 uppercase tracking-widest text-sm">Capabilities</p>
+          <h2 className="text-3xl md:text-5xl font-display font-bold">
+            Enterprise-Grade <span className="gradient-text">Voice AI</span>
+          </h2>
+        </motion.div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          {features.map((feature, i) => (
+            <motion.div
+              key={feature.title}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.08 }}
+              className="glass-card p-7 group hover:border-accent/40 transition-all duration-300"
+            >
+              <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mb-5 group-hover:glow-purple transition-shadow">
+                <feature.icon className="w-6 h-6 text-accent" />
+              </div>
+              <h3 className="text-lg font-display font-semibold mb-2">{feature.title}</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">{feature.description}</p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Features;
