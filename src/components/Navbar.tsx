@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import logo from "@/assets/JobCastAI_Logo.png";
 
 const navLinks = [
@@ -14,12 +15,25 @@ const navLinks = [
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handler);
     return () => window.removeEventListener("scroll", handler);
   }, []);
+
+  const renderLink = (link: { label: string; href: string }, className: string, onClick?: () => void) =>
+    isHome ? (
+      <a key={link.href} href={link.href} onClick={onClick} className={className}>
+        {link.label}
+      </a>
+    ) : (
+      <Link key={link.href} to={`/${link.href}`} onClick={onClick} className={className}>
+        {link.label}
+      </Link>
+    );
 
   return (
     <motion.nav
@@ -31,27 +45,30 @@ const Navbar = () => {
       }`}
     >
       <div className="container mx-auto flex items-center justify-between h-16 px-4">
-        <a href="#" className="flex items-center gap-2">
+        <Link to="/" className="flex items-center gap-2">
           <img src={logo} alt="JobCastAI" className="h-8" />
-        </a>
+        </Link>
 
         {/* Desktop */}
         <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
+          {navLinks.map((link) =>
+            renderLink(link, "text-sm text-muted-foreground hover:text-foreground transition-colors")
+          )}
+          {isHome ? (
             <a
-              key={link.href}
-              href={link.href}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              href="#contact"
+              className="px-5 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
             >
-              {link.label}
+              Book a Call
             </a>
-          ))}
-          <a
-            href="#contact"
-            className="px-5 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
-          >
-            Book a Call
-          </a>
+          ) : (
+            <Link
+              to="/#contact"
+              className="px-5 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+            >
+              Book a Call
+            </Link>
+          )}
         </div>
 
         {/* Mobile toggle */}
@@ -70,16 +87,13 @@ const Navbar = () => {
           animate={{ opacity: 1, y: 0 }}
           className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border/50 px-4 pb-4"
         >
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileOpen(false)}
-              className="block py-3 text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
+          {navLinks.map((link) =>
+            renderLink(
+              link,
+              "block py-3 text-muted-foreground hover:text-foreground transition-colors",
+              () => setMobileOpen(false)
+            )
+          )}
         </motion.div>
       )}
     </motion.nav>
