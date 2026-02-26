@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import logo from "@/assets/JobCastAI_Logo.png";
-import { Linkedin, Twitter } from "lucide-react";
+
 
 const Footer = () => {
   const { pathname } = useLocation();
@@ -30,14 +30,6 @@ const Footer = () => {
             <p className="text-xs text-muted-foreground/70 max-w-[240px] text-center md:text-left leading-relaxed">
               AI voice agents that screen candidates 24/7 with natural conversations.
             </p>
-            <div className="flex items-center gap-3">
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center" aria-label="LinkedIn">
-                <Linkedin className="w-5 h-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center" aria-label="Twitter">
-                <Twitter className="w-5 h-5" />
-              </a>
-            </div>
           </div>
 
           {/* Product links */}
