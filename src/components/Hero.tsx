@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Mic } from "lucide-react";
 import logo from "@/assets/JobCastAI_Logo.png";
 import CTAButton from "@/components/ui/CTAButton";
+import HeroBackground from "@/components/HeroBackground";
 
 const VoiceWave = () => (
   <div className="flex items-center gap-1" aria-hidden="true">
@@ -24,21 +25,7 @@ const VoiceWave = () => (
 const Hero = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16" aria-label="Hero">
-      {/* Background gradient orbs */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
-          className="absolute top-1/4 left-1/4 w-48 h-48 md:w-96 md:h-96 bg-primary/5 rounded-full blur-[80px] md:blur-[120px]"
-        />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.5, delay: 0.3, ease: "easeOut" }}
-          className="absolute bottom-1/4 right-1/4 w-48 h-48 md:w-96 md:h-96 bg-secondary/5 rounded-full blur-[80px] md:blur-[120px]"
-        />
-      </div>
+      <HeroBackground />
 
       <div className="container mx-auto px-4 text-center relative z-10">
         <div className="flex flex-col items-center gap-6 md:gap-8 max-w-4xl mx-auto">
