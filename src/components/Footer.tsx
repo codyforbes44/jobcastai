@@ -1,20 +1,37 @@
+import { Link, useLocation } from "react-router-dom";
 import logo from "@/assets/JobCastAI_Logo.png";
-import { Linkedin, Twitter, Github } from "lucide-react";
+import { Linkedin, Twitter } from "lucide-react";
 
 const Footer = () => {
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
+
+  const sectionLink = (href: string, label: string) =>
+    isHome ? (
+      <a href={href} className="hover:text-foreground transition-colors">
+        {label}
+      </a>
+    ) : (
+      <Link to={`/${href}`} className="hover:text-foreground transition-colors">
+        {label}
+      </Link>
+    );
+
   return (
     <footer className="border-t border-border/50 py-12">
       <div className="container mx-auto px-4">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <img src={logo} alt="JobCastAI" className="h-7" />
+            <Link to="/">
+              <img src={logo} alt="JobCastAI" className="h-7" />
+            </Link>
           </div>
 
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
-            <a href="#how-it-works" className="hover:text-foreground transition-colors">How It Works</a>
-            <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-            <a href="#demo" className="hover:text-foreground transition-colors">Demo</a>
-            <a href="#contact" className="hover:text-foreground transition-colors">Contact</a>
+            {sectionLink("#how-it-works", "How It Works")}
+            {sectionLink("#features", "Features")}
+            {sectionLink("#demo", "Demo")}
+            {sectionLink("#contact", "Contact")}
           </div>
 
           <div className="flex items-center gap-4">
@@ -27,7 +44,22 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-border/30 text-center text-xs text-muted-foreground/60">
+        {/* Legal links */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground/70">
+          <Link to="/privacy" className="hover:text-foreground transition-colors">
+            Privacy Policy
+          </Link>
+          <span className="text-border">|</span>
+          <Link to="/terms" className="hover:text-foreground transition-colors">
+            Terms of Service
+          </Link>
+          <span className="text-border">|</span>
+          <Link to="/cookies" className="hover:text-foreground transition-colors">
+            Cookie Policy
+          </Link>
+        </div>
+
+        <div className="mt-6 pt-6 border-t border-border/30 text-center text-xs text-muted-foreground/60">
           <p>© {new Date().getFullYear()} JobCastAI. All rights reserved.</p>
           <p className="mt-1">
             Powered by{" "}
