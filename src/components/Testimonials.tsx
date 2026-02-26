@@ -92,7 +92,7 @@ const Testimonials = () => {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] as const }}
           className="text-center mb-16"
         >
-          <p className="text-accent font-medium mb-3 uppercase tracking-widest text-sm">
+          <p className="text-primary font-medium mb-3 uppercase tracking-widest text-sm">
             Testimonials
           </p>
           <h2 className="text-3xl md:text-5xl font-display font-bold">

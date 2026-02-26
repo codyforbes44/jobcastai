@@ -66,7 +66,7 @@ const HowItWorks = () => {
               variants={cardVariants}
               className="glass-card p-8 text-center group hover:border-primary/40 transition-colors"
             >
-              <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-6 group-hover:glow-blue transition-shadow">
+              <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-6 group-hover:glow-red transition-shadow">
                 <step.icon className="w-7 h-7 text-primary" />
               </div>
               <div className="text-xs font-bold text-primary/60 mb-2 uppercase tracking-widest">
