@@ -28,11 +28,11 @@ const Hero = () => {
       <HeroBackground />
 
       <div className="container mx-auto px-4 text-center relative z-10">
-        <div className="flex flex-col items-center gap-2 md:gap-3 max-w-4xl mx-auto">
+        <div className="flex flex-col items-center gap-1 max-w-4xl mx-auto">
           <motion.img
             src={logo}
             alt="JobCastAI — AI Voice Recruiting Agents"
-            className="h-56 sm:h-80 md:h-[28rem] animate-float mt-8 md:mt-12"
+            className="h-56 sm:h-80 md:h-[28rem] animate-float -mb-4 md:-mb-8"
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: "backOut" }}
