@@ -32,7 +32,7 @@ const Hero = () => {
           <motion.img
             src={logo}
             alt="JobCastAI — AI Voice Recruiting Agents"
-            className="h-56 sm:h-80 md:h-[28rem] animate-float"
+            className="h-56 sm:h-80 md:h-[28rem] animate-float mt-8 md:mt-12"
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: "backOut" }}
