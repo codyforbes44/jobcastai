@@ -67,7 +67,7 @@ const Navbar = () => {
     >
       <div className="container mx-auto flex items-center justify-between h-16 px-4" ref={mobileMenuRef}>
         <Link to="/" className="flex items-center gap-2">
-          <img src={logo} alt="JobCastAI logo — AI Voice Recruiting" className="h-10" />
+          <img src={logo} alt="JobCastAI logo — AI Voice Recruiting" className="h-20" />
         </Link>
 
         <div className="hidden md:flex items-center gap-8">
