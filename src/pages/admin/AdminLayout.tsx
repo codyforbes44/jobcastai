@@ -35,7 +35,7 @@ function AdminSidebar() {
   return (
     <Sidebar collapsible="offcanvas">
       <SidebarHeader className="p-4">
-        {!collapsed && <img src={logo} alt="JobCast AI" className="h-6" />}
+        {!collapsed && <img src={logo} alt="JobCast AI" className="h-8" />}
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>

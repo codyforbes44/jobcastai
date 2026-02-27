@@ -25,7 +25,7 @@ const Footer = () => {
           {/* Brand */}
           <div className="flex flex-col items-center md:items-start gap-4">
             <Link to="/">
-              <img src={logo} alt="JobCastAI logo" className="h-7" />
+              <img src={logo} alt="JobCastAI logo" className="h-9" />
             </Link>
             <p className="text-xs text-muted-foreground/70 max-w-[240px] text-center md:text-left leading-relaxed">
               AI voice agents that screen candidates 24/7 with natural conversations.
