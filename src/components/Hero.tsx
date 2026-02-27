@@ -28,7 +28,7 @@ const Hero = () => {
       <HeroBackground />
 
       <div className="container mx-auto px-4 text-center relative z-10">
-        <div className="flex flex-col items-center gap-6 md:gap-8 max-w-4xl mx-auto">
+        <div className="flex flex-col items-center gap-2 md:gap-3 max-w-4xl mx-auto">
           <motion.img
             src={logo}
             alt="JobCastAI — AI Voice Recruiting Agents"
