@@ -137,12 +137,12 @@ const Testimonials = () => {
         transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] as const }}
         className="mt-12 md:mt-16 text-center"
       >
-        <p className="text-xs text-muted-foreground/50 uppercase tracking-widest mb-6 md:mb-8">
+        <p className="text-xs text-muted-foreground/70 uppercase tracking-widest mb-6 md:mb-8">
           Trusted by teams at
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-x-8 md:gap-x-12 gap-y-4 md:gap-y-6 max-w-3xl mx-auto">
+        <div className="flex flex-wrap items-center justify-center gap-x-10 md:gap-x-14 gap-y-4 md:gap-y-6 max-w-3xl mx-auto">
           {testimonials.map((t) => (
-            <span key={t.company} className="text-sm md:text-base font-display font-semibold text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors">
+            <span key={t.company} className="text-base md:text-lg font-display font-semibold text-muted-foreground/60 hover:text-muted-foreground/90 transition-colors">
               {t.company}
             </span>
           ))}
