@@ -7,12 +7,25 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const ALLOWED_PATHS = new Set(["stats", "jobs", "clients", "applications"]);
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
+    // Parse path from query string
+    const url = new URL(req.url);
+    const path = url.searchParams.get("path") ?? "stats";
+
+    if (!ALLOWED_PATHS.has(path)) {
+      return new Response(
+        JSON.stringify({ error: "Invalid path", allowed: [...ALLOWED_PATHS] }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // Authenticate caller
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
@@ -52,13 +65,16 @@ serve(async (req) => {
       });
     }
 
-    // Fetch external org stats
+    // Fetch from external org API
     const apiKey = Deno.env.get("ORG_API_KEY");
-    const apiUrl = Deno.env.get("ORG_API_URL");
+    const baseUrl = Deno.env.get("ORG_API_URL");
 
-    if (!apiKey || !apiUrl) {
+    if (!apiKey || !baseUrl) {
       throw new Error("Missing organization API configuration");
     }
+
+    const apiUrl = `${baseUrl.replace(/\/+$/, "")}/${path}`;
+    console.log(`Proxying to: ${apiUrl}`);
 
     const response = await fetch(apiUrl, {
       headers: { "x-api-key": apiKey },
@@ -66,9 +82,9 @@ serve(async (req) => {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("Org API error:", response.status, errorText);
+      console.error(`Org API error (${path}):`, response.status, errorText);
       return new Response(
-        JSON.stringify({ error: "Failed to fetch organization stats" }),
+        JSON.stringify({ error: `Failed to fetch organization ${path}` }),
         {
           status: 502,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -82,7 +98,7 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("Organization stats proxy error:", error);
+    console.error("Organization proxy error:", error);
     return new Response(
       JSON.stringify({
         error: error instanceof Error ? error.message : "Unknown error",

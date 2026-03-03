@@ -224,18 +224,5 @@ export function useAdminUsers(params: UsersParams) {
   });
 }
 
-// ─── Organization Stats (external API via proxy) ─────────────────────
-async function fetchOrgStats() {
-  const { data, error } = await supabase.functions.invoke("organization-stats-proxy");
-  if (error) throw error;
-  return data as Record<string, unknown>;
-}
-
-export function useOrgStats() {
-  return useQuery({
-    queryKey: ["admin", "orgStats"],
-    queryFn: fetchOrgStats,
-    staleTime: 60_000,
-    retry: 2,
-  });
-}
+// ─── Organization API hooks moved to src/hooks/useOrgApi.ts ─────────
+export { useOrgStats } from "./useOrgApi";

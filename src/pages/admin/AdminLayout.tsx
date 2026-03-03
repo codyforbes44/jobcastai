@@ -17,7 +17,7 @@ import {
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/contexts/AuthContext";
 import ThemeToggle from "@/components/ThemeToggle";
-import { LayoutDashboard, Phone, Mail, Users, LogOut } from "lucide-react";
+import { LayoutDashboard, Phone, Mail, Users, LogOut, Briefcase, Building2, FileText } from "lucide-react";
 import logo from "@/assets/JobCastAI_Logo.png";
 
 const navItems = [
@@ -25,6 +25,9 @@ const navItems = [
   { title: "Voice Calls", url: "/admin/calls", icon: Phone },
   { title: "Contacts", url: "/admin/contacts", icon: Mail },
   { title: "Users", url: "/admin/users", icon: Users },
+  { title: "Jobs", url: "/admin/jobs", icon: Briefcase },
+  { title: "Clients", url: "/admin/clients", icon: Building2 },
+  { title: "Applications", url: "/admin/applications", icon: FileText },
 ];
 
 function AdminSidebar() {
