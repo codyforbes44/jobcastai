@@ -1,54 +1,33 @@
 
 
-## Admin Dashboard Refactor Plan
+## Plan: Integrate External Organization Stats into Admin Dashboard
 
-The current admin dashboard is functional but has several areas that can be improved for best practices. Here's what I'll address:
+### Overview
+Create an edge function to securely proxy the external organization API (hiding the API key), add a React Query hook to fetch from it, and display the data as additional stat cards on the dashboard.
 
-### Issues Identified
+### Step 1: Store the external API key as a secret
+- Use the `add_secret` tool to store `ORG_API_KEY` with the value provided
+- Also store `ORG_API_URL` = `https://auwhcdpppldjlcaxzsme.supabase.co/functions/v1/organization-api/stats`
 
-1. **No error handling** — All data fetches silently fail; no error states shown to users
-2. **No data refresh mechanism** — Data is fetched once on mount with no way to refresh
-3. **No search/filtering** — Tables have no search capability for contacts, calls, or users
-4. **No pagination** — All tables load everything at once (will break at scale with Supabase's 1000-row limit)
-5. **Raw `useEffect` + `useState` for data fetching** — Should use React Query (already installed) for caching, refetching, loading/error states
-6. **No responsive table handling** — Tables overflow on mobile without horizontal scroll indicators
-7. **Dashboard stats lack trend indicators** — No comparison to previous period
-8. **No empty state consistency** — Mixed patterns across pages
+### Step 2: Create edge function `organization-stats-proxy`
+- File: `supabase/functions/organization-stats-proxy/index.ts`
+- Reads `ORG_API_KEY` and `ORG_API_URL` from secrets
+- Validates the caller is an authenticated admin (using `getClaims()` + `has_role` check via Supabase client)
+- Fetches from the external API with the `x-api-key` header
+- Returns the JSON response with CORS headers
+- Add to `supabase/config.toml` with `verify_jwt = false`
 
-### Refactor Plan
+### Step 3: Add `useOrgStats` hook
+- In `src/hooks/useAdminData.ts`, add a new hook that calls the edge function via `supabase.functions.invoke('organization-stats-proxy')`
+- React Query with same patterns (staleTime, retry, error handling)
 
-**1. Migrate all data fetching to React Query hooks**
-- Create `src/hooks/useAdminData.ts` with custom hooks: `useAdminStats`, `useVoiceCalls`, `useContacts`, `useAdminUsers`
-- Each hook handles loading, error, and refetch states automatically
-- Add proper error boundaries and retry logic
+### Step 4: Update Dashboard to display org stats
+- In `src/pages/admin/Dashboard.tsx`, call `useOrgStats()` alongside existing `useAdminStats()`
+- Render additional stat cards in a new section below the existing ones (or merged into the grid depending on the shape of the API response)
+- Include skeleton loading and error states matching existing patterns
 
-**2. Add search and filtering to all table views**
-- Voice Calls: search by caller name, filter by status
-- Contacts: search by name/email, filter by status
-- Users: search by name/company
-
-**3. Add pagination to all tables**
-- Use Supabase `.range()` for server-side pagination
-- Show page controls with total count
-
-**4. Improve Dashboard overview page**
-- Add percentage change indicators vs. previous 30 days
-- Add a "last updated" timestamp with manual refresh button
-- Improve chart tooltips and formatting
-
-**5. Add error states and loading skeletons**
-- Replace plain spinners with skeleton loaders for better perceived performance
-- Show error cards with retry buttons when fetches fail
-
-**6. Improve mobile responsiveness**
-- Wrap tables in horizontal scroll containers with visual indicators
-- Stack stat cards properly on small screens (already done mostly)
-
-### Files to Create/Modify
-
-- **Create** `src/hooks/useAdminData.ts` — React Query hooks for all admin data
-- **Modify** `src/pages/admin/Dashboard.tsx` — Use hooks, add trend indicators, refresh button
-- **Modify** `src/pages/admin/VoiceCalls.tsx` — Use hooks, add search/filter/pagination
-- **Modify** `src/pages/admin/Contacts.tsx` — Use hooks, add search/filter/pagination
-- **Modify** `src/pages/admin/AdminUsers.tsx` — Use hooks, add search
+### Technical Details
+- The API key is never exposed to the client — only the edge function has access
+- The edge function enforces admin-only access
+- Since I don't know the exact response shape, I'll fetch it from the edge function after deployment to determine the card layout
 
