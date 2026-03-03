@@ -1,12 +1,20 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useContacts } from "@/hooks/useAdminData";
 import { supabase } from "@/integrations/supabase/client";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Mail } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { AlertCircle, ChevronLeft, ChevronRight, Mail, RefreshCw, Search } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
+
+const statusOptions = ["new", "reviewed", "responded"];
+const statusVariant: Record<string, string> = { new: "default", reviewed: "secondary", responded: "outline" };
 
 interface ContactSubmission {
   id: string;
@@ -18,90 +26,140 @@ interface ContactSubmission {
   created_at: string;
 }
 
-const statusOptions = ["new", "reviewed", "responded"];
-
-const statusVariant: Record<string, string> = {
-  new: "default",
-  reviewed: "secondary",
-  responded: "outline",
-};
-
 const Contacts = () => {
-  const [submissions, setSubmissions] = useState<ContactSubmission[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [selected, setSelected] = useState<ContactSubmission | null>(null);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const fetchSubmissions = async () => {
-    const { data } = await supabase
-      .from("contact_submissions")
-      .select("*")
-      .order("created_at", { ascending: false });
-    setSubmissions((data as ContactSubmission[]) ?? []);
-    setLoading(false);
+  const { data, isLoading, isError, refetch } = useContacts({
+    page,
+    search: debouncedSearch,
+    statusFilter,
+  });
+
+  const submissions = (data?.data ?? []) as ContactSubmission[];
+  const totalCount = data?.totalCount ?? 0;
+  const pageSize = data?.pageSize ?? 20;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+  const handleSearch = (value: string) => {
+    setSearch(value);
+    setPage(0);
+    clearTimeout((window as any).__contactSearchTimeout);
+    (window as any).__contactSearchTimeout = setTimeout(() => setDebouncedSearch(value), 400);
   };
 
-  useEffect(() => { fetchSubmissions(); }, []);
-
   const updateStatus = async (id: string, status: string) => {
-    const { error } = await supabase
-      .from("contact_submissions")
-      .update({ status })
-      .eq("id", id);
+    const { error } = await supabase.from("contact_submissions").update({ status }).eq("id", id);
     if (error) {
       toast({ variant: "destructive", title: "Error", description: error.message });
     } else {
-      setSubmissions((prev) => prev.map((s) => (s.id === id ? { ...s, status } : s)));
+      queryClient.invalidateQueries({ queryKey: ["admin", "contacts"] });
       if (selected?.id === id) setSelected({ ...selected, status });
     }
   };
 
-  if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 gap-4">
+        <AlertCircle className="w-10 h-10 text-destructive" />
+        <p className="text-muted-foreground">Failed to load contact submissions.</p>
+        <Button variant="outline" size="sm" onClick={() => refetch()}>
+          <RefreshCw className="w-4 h-4 mr-1" /> Retry
+        </Button>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-display font-bold">Contact Submissions</h2>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-display font-bold">Contact Submissions</h2>
+        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => refetch()} disabled={isLoading}>
+          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+        </Button>
+      </div>
 
-      {submissions.length === 0 ? (
+      {/* Filters */}
+      <div className="flex flex-col sm:flex-row gap-2">
+        <div className="relative flex-1">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input placeholder="Search by name or email…" className="pl-8" value={search} onChange={(e) => handleSearch(e.target.value)} />
+        </div>
+        <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(0); }}>
+          <SelectTrigger className="w-full sm:w-36">
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>
+            {statusOptions.map((s) => (
+              <SelectItem key={s} value={s}>{s}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-12 w-full rounded" />
+          ))}
+        </div>
+      ) : submissions.length === 0 ? (
         <div className="text-center py-20 text-muted-foreground">
           <Mail className="w-12 h-12 mx-auto mb-3 opacity-40" />
-          <p>No contact submissions yet.</p>
+          <p>{debouncedSearch || statusFilter !== "all" ? "No submissions match your filters." : "No contact submissions yet."}</p>
         </div>
       ) : (
-        <div className="rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Company</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {submissions.map((s) => (
-                <TableRow
-                  key={s.id}
-                  className="cursor-pointer hover:bg-muted/50"
-                  onClick={() => setSelected(s)}
-                >
-                  <TableCell>{format(new Date(s.created_at), "MMM d, yyyy")}</TableCell>
-                  <TableCell>{s.name}</TableCell>
-                  <TableCell>{s.email}</TableCell>
-                  <TableCell>{s.company || "—"}</TableCell>
-                  <TableCell>
-                    <Badge variant={statusVariant[s.status] as any ?? "secondary"}>{s.status}</Badge>
-                  </TableCell>
+        <>
+          <div className="rounded-lg border overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Company</TableHead>
+                  <TableHead>Status</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {submissions.map((s) => (
+                  <TableRow key={s.id} className="cursor-pointer hover:bg-muted/50" onClick={() => setSelected(s)}>
+                    <TableCell className="whitespace-nowrap">{format(new Date(s.created_at), "MMM d, yyyy")}</TableCell>
+                    <TableCell>{s.name}</TableCell>
+                    <TableCell>{s.email}</TableCell>
+                    <TableCell>{s.company || "—"}</TableCell>
+                    <TableCell>
+                      <Badge variant={(statusVariant[s.status] as any) ?? "secondary"}>{s.status}</Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Pagination */}
+          <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <span>{totalCount} total submission{totalCount !== 1 ? "s" : ""}</span>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page === 0} onClick={() => setPage(page - 1)}>
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <span className="px-2">{page + 1} / {totalPages}</span>
+              <Button variant="ghost" size="icon" className="h-7 w-7" disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        </>
       )}
 
+      {/* Detail Dialog */}
       <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
