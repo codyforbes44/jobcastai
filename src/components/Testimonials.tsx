@@ -15,6 +15,7 @@ const testimonials = [
 const Testimonials = () => {
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   const next = useCallback(() => {
     setDirection(1);
@@ -27,9 +28,10 @@ const Testimonials = () => {
   }, []);
 
   useEffect(() => {
+    if (paused) return;
     const timer = setInterval(next, 6000);
     return () => clearInterval(timer);
-  }, [next]);
+  }, [next, paused]);
 
   const t = testimonials[current];
 
@@ -53,6 +55,8 @@ const Testimonials = () => {
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] as const }}
         className="max-w-3xl mx-auto"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
       >
         <div className="glass-card p-6 md:p-12 relative min-h-[240px] md:min-h-[280px] flex flex-col justify-between">
           <div className="absolute top-4 left-6 md:top-8 md:left-10" aria-hidden="true">
@@ -71,8 +75,8 @@ const Testimonials = () => {
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.15}
             onDragEnd={(_, info) => {
-              if (info.offset.x < -50) next();
-              else if (info.offset.x > 50) prev();
+              if (info.offset.x < -40) next();
+              else if (info.offset.x > 40) prev();
             }}
           >
             <blockquote className="text-base md:text-xl text-foreground/90 leading-relaxed font-body italic mb-6 md:mb-8">
@@ -112,14 +116,14 @@ const Testimonials = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={prev}
-                className="w-10 h-10 md:w-10 md:h-10 min-w-[44px] min-h-[44px] rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
                 aria-label="Previous testimonial"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={next}
-                className="w-10 h-10 md:w-10 md:h-10 min-w-[44px] min-h-[44px] rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-lg border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
                 aria-label="Next testimonial"
               >
                 <ChevronRight className="w-4 h-4" />

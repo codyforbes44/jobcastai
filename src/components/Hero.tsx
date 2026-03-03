@@ -1,26 +1,29 @@
-import { motion } from "framer-motion";
-import { ArrowRight, Mic } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, Mic, ChevronDown } from "lucide-react";
 import logo from "@/assets/JobCastAI_Logo.png";
 import CTAButton from "@/components/ui/CTAButton";
 import HeroBackground from "@/components/HeroBackground";
 
-const VoiceWave = () => (
-  <div className="flex items-center gap-1" aria-hidden="true">
-    {[0, 0.15, 0.3, 0.45, 0.6, 0.45, 0.3, 0.15, 0].map((delay, i) => (
-      <motion.div
-        key={i}
-        className="w-1 rounded-full bg-gradient-to-t from-primary to-accent"
-        animate={{ height: [12, 36, 12] }}
-        transition={{
-          duration: 1.2,
-          repeat: Infinity,
-          delay,
-          ease: "easeInOut",
-        }}
-      />
-    ))}
-  </div>
-);
+const VoiceWave = () => {
+  const reduced = useReducedMotion();
+  return (
+    <div className="flex items-center gap-1" aria-hidden="true">
+      {[0, 0.15, 0.3, 0.45, 0.6, 0.45, 0.3, 0.15, 0].map((delay, i) => (
+        <motion.div
+          key={i}
+          className="w-1 rounded-full bg-gradient-to-t from-primary to-accent"
+          animate={reduced ? { height: 20 } : { height: [12, 36, 12] }}
+          transition={{
+            duration: 1.2,
+            repeat: Infinity,
+            delay,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+    </div>
+  );
+};
 
 const Hero = () => {
   return (
@@ -52,7 +55,7 @@ const Hero = () => {
           </motion.div>
 
           <motion.h1
-            className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-display font-bold leading-tight tracking-tight"
+            className="text-[clamp(1.75rem,5vw,4.5rem)] font-display font-bold leading-tight tracking-tight"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.2 }}
@@ -88,6 +91,21 @@ const Hero = () => {
           </motion.div>
         </div>
       </div>
+
+      {/* Scroll indicator — mobile only */}
+      <motion.div
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 md:hidden"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.2 }}
+      >
+        <motion.div
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <ChevronDown className="w-6 h-6 text-muted-foreground/50" />
+        </motion.div>
+      </motion.div>
     </section>
   );
 };

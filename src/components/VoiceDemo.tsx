@@ -1,7 +1,7 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Mic, Radio, PhoneOff, Loader2 } from "lucide-react";
 import { useConversation } from "@elevenlabs/react";
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import Section from "@/components/ui/Section";
@@ -15,12 +15,17 @@ const VoiceDemo = () => {
   const { toast } = useToast();
   const callIdRef = useRef<string | null>(null);
   const startTimeRef = useRef<Date | null>(null);
+  const transcriptEndRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+
+  // Auto-scroll transcript
+  useEffect(() => {
+    transcriptEndRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  }, [transcript, reduced]);
 
   const conversation = useConversation({
     onConnect: () => console.log("Connected to voice agent"),
     onDisconnect: async () => {
-      console.log("Disconnected from agent");
-      // Save call completion
       if (callIdRef.current && startTimeRef.current) {
         const duration = Math.round((Date.now() - startTimeRef.current.getTime()) / 1000);
         await supabase
@@ -42,7 +47,6 @@ const VoiceDemo = () => {
         role = "agent";
         text = message.agent_response_event.agent_response;
       } else if (message.type === "agent_response_correction" && message.agent_response_correction_event?.corrected_agent_response) {
-        // Replace last agent entry with corrected version
         role = "agent";
         text = message.agent_response_correction_event.corrected_agent_response;
         setTranscript((prev) => {
@@ -55,11 +59,7 @@ const VoiceDemo = () => {
           return updated;
         });
         if (callIdRef.current && text) {
-          supabase.from("voice_transcripts").insert({
-            call_id: callIdRef.current,
-            role: "agent",
-            content: text,
-          });
+          supabase.from("voice_transcripts").insert({ call_id: callIdRef.current, role: "agent", content: text });
         }
         return;
       }
@@ -67,17 +67,12 @@ const VoiceDemo = () => {
       if (role && text) {
         setTranscript((prev) => [...prev, { role, text: text! }]);
         if (callIdRef.current) {
-          supabase.from("voice_transcripts").insert({
-            call_id: callIdRef.current,
-            role,
-            content: text,
-          });
+          supabase.from("voice_transcripts").insert({ call_id: callIdRef.current, role, content: text });
         }
       }
     },
     onError: (error) => {
       console.error("Conversation error:", error);
-      // Mark call as failed
       if (callIdRef.current) {
         supabase.from("voice_calls").update({ status: "failed", ended_at: new Date().toISOString() }).eq("id", callIdRef.current);
       }
@@ -93,7 +88,6 @@ const VoiceDemo = () => {
       const { data, error } = await supabase.functions.invoke("elevenlabs-conversation-token");
       if (error || !data?.token) throw new Error(error?.message || "No token received");
 
-      // Create voice call record
       const { data: callData } = await supabase
         .from("voice_calls")
         .insert({ status: "in_progress" })
@@ -134,9 +128,9 @@ const VoiceDemo = () => {
         viewport={{ once: true }}
         className="max-w-2xl mx-auto glass-card p-6 md:p-12 text-center"
       >
-        {/* Pulsing mic button */}
+        {/* Mic button */}
         <div className="relative inline-flex items-center justify-center mb-6 md:mb-8">
-          {isConnected && (
+          {isConnected && !reduced && (
             <>
               <div className="absolute w-24 h-24 md:w-32 md:h-32 rounded-full bg-primary/10 animate-pulse-ring" />
               <div className="absolute w-20 h-20 md:w-24 md:h-24 rounded-full bg-primary/15 animate-pulse-ring [animation-delay:0.4s]" />
@@ -177,7 +171,7 @@ const VoiceDemo = () => {
         </div>
 
         {/* Transcript area */}
-        <div className="bg-background/50 rounded-xl p-4 md:p-6 min-h-[80px] md:min-h-[120px] max-h-[300px] overflow-y-auto border border-border/30 text-left">
+        <div className="bg-background/50 rounded-xl p-4 md:p-6 min-h-[120px] max-h-[350px] md:max-h-[300px] overflow-y-auto border border-border/30 text-left scroll-smooth">
           {transcript.length === 0 ? (
             <p className="text-muted-foreground/60 text-sm italic text-center">
               {isConnected ? "Start speaking — your conversation will appear here…" : "Conversation transcript will appear here…"}
@@ -185,13 +179,19 @@ const VoiceDemo = () => {
           ) : (
             <div className="space-y-3">
               {transcript.map((entry, i) => (
-                <div key={i} className="flex gap-2">
+                <div
+                  key={i}
+                  className={`flex gap-3 p-2 rounded-lg ${
+                    entry.role === "user" ? "bg-muted/30" : "bg-primary/5"
+                  }`}
+                >
                   <span className={`text-xs font-bold uppercase tracking-wider mt-0.5 shrink-0 ${entry.role === "user" ? "text-accent" : "text-primary"}`}>
                     {entry.role === "user" ? "You" : "AI"}
                   </span>
                   <p className="text-sm text-foreground/90">{entry.text}</p>
                 </div>
               ))}
+              <div ref={transcriptEndRef} />
             </div>
           )}
         </div>

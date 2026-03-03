@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useContacts } from "@/hooks/useAdminData";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { supabase } from "@/integrations/supabase/client";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +30,7 @@ interface ContactSubmission {
 const Contacts = () => {
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [statusFilter, setStatusFilter] = useState("all");
   const [selected, setSelected] = useState<ContactSubmission | null>(null);
   const { toast } = useToast();
@@ -45,13 +46,6 @@ const Contacts = () => {
   const totalCount = data?.totalCount ?? 0;
   const pageSize = data?.pageSize ?? 20;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-
-  const handleSearch = (value: string) => {
-    setSearch(value);
-    setPage(0);
-    clearTimeout((window as any).__contactSearchTimeout);
-    (window as any).__contactSearchTimeout = setTimeout(() => setDebouncedSearch(value), 400);
-  };
 
   const updateStatus = async (id: string, status: string) => {
     const { error } = await supabase.from("contact_submissions").update({ status }).eq("id", id);
@@ -84,11 +78,10 @@ const Contacts = () => {
         </Button>
       </div>
 
-      {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search by name or email…" className="pl-8" value={search} onChange={(e) => handleSearch(e.target.value)} />
+          <Input placeholder="Search by name or email…" className="pl-8" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
         </div>
         <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(0); }}>
           <SelectTrigger className="w-full sm:w-36">
@@ -116,7 +109,23 @@ const Contacts = () => {
         </div>
       ) : (
         <>
-          <div className="rounded-lg border overflow-x-auto">
+          {/* Mobile card view */}
+          <div className="sm:hidden space-y-3">
+            {submissions.map((s) => (
+              <div key={s.id} className="glass-card p-4 space-y-2 cursor-pointer" onClick={() => setSelected(s)}>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">{s.name}</span>
+                  <Badge variant={(statusVariant[s.status] as any) ?? "secondary"}>{s.status}</Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">{s.email}</p>
+                <p className="text-xs text-muted-foreground truncate">{s.message}</p>
+                <p className="text-xs text-muted-foreground">{format(new Date(s.created_at), "MMM d, yyyy")}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden sm:block rounded-lg border overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -143,7 +152,6 @@ const Contacts = () => {
             </Table>
           </div>
 
-          {/* Pagination */}
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>{totalCount} total submission{totalCount !== 1 ? "s" : ""}</span>
             <div className="flex items-center gap-1">
@@ -159,7 +167,6 @@ const Contacts = () => {
         </>
       )}
 
-      {/* Detail Dialog */}
       <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>

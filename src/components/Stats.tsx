@@ -1,4 +1,4 @@
-import { motion, useInView } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import Section from "@/components/ui/Section";
 
@@ -11,10 +11,12 @@ const stats = [
 const Counter = ({ target, suffix }: { target: number; suffix: string }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
+  const reduced = useReducedMotion();
   const [count, setCount] = useState(0);
 
   useEffect(() => {
     if (!inView) return;
+    if (reduced) { setCount(target); return; }
     let start = 0;
     const duration = 2000;
     const step = target / (duration / 16);
@@ -28,7 +30,7 @@ const Counter = ({ target, suffix }: { target: number; suffix: string }) => {
       }
     }, 16);
     return () => clearInterval(timer);
-  }, [inView, target]);
+  }, [inView, target, reduced]);
 
   return (
     <span ref={ref} className="text-3xl sm:text-4xl md:text-6xl font-display font-bold gradient-text">

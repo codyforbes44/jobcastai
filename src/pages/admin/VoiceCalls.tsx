@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useVoiceCalls, useVoiceTranscripts } from "@/hooks/useAdminData";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,7 @@ const statusColor: Record<string, string> = {
 const VoiceCalls = () => {
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedCall, setSelectedCall] = useState<string | null>(null);
 
@@ -34,14 +35,6 @@ const VoiceCalls = () => {
   const totalCount = data?.totalCount ?? 0;
   const pageSize = data?.pageSize ?? 20;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-
-  // Simple debounce on search
-  const handleSearch = (value: string) => {
-    setSearch(value);
-    setPage(0);
-    clearTimeout((window as any).__voiceSearchTimeout);
-    (window as any).__voiceSearchTimeout = setTimeout(() => setDebouncedSearch(value), 400);
-  };
 
   if (isError) {
     return (
@@ -64,11 +57,10 @@ const VoiceCalls = () => {
         </Button>
       </div>
 
-      {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search by caller name…" className="pl-8" value={search} onChange={(e) => handleSearch(e.target.value)} />
+          <Input placeholder="Search by caller name…" className="pl-8" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
         </div>
         <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(0); }}>
           <SelectTrigger className="w-full sm:w-36">
@@ -96,7 +88,24 @@ const VoiceCalls = () => {
         </div>
       ) : (
         <>
-          <div className="rounded-lg border overflow-x-auto">
+          {/* Mobile card view */}
+          <div className="sm:hidden space-y-3">
+            {calls.map((call: any) => (
+              <div key={call.id} className="glass-card p-4 space-y-2 cursor-pointer" onClick={() => setSelectedCall(call.id)}>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">{call.caller_name || "Anonymous"}</span>
+                  <Badge variant={(statusColor[call.status] as any) ?? "secondary"}>{call.status}</Badge>
+                </div>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{format(new Date(call.started_at), "MMM d, yyyy HH:mm")}</span>
+                  <span>{call.duration_seconds ? `${call.duration_seconds}s` : "—"}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden sm:block rounded-lg border overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -121,7 +130,6 @@ const VoiceCalls = () => {
             </Table>
           </div>
 
-          {/* Pagination */}
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>{totalCount} total call{totalCount !== 1 ? "s" : ""}</span>
             <div className="flex items-center gap-1">
@@ -137,7 +145,6 @@ const VoiceCalls = () => {
         </>
       )}
 
-      {/* Transcript Dialog */}
       <Dialog open={!!selectedCall} onOpenChange={() => setSelectedCall(null)}>
         <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
           <DialogHeader>
@@ -154,7 +161,7 @@ const VoiceCalls = () => {
           ) : (
             <div className="space-y-3">
               {transcripts.map((t: any) => (
-                <div key={t.id} className="flex gap-2">
+                <div key={t.id} className={`flex gap-2 p-2 rounded-lg ${t.role === "user" ? "bg-muted/30" : "bg-primary/5"}`}>
                   <span className={`text-xs font-bold uppercase tracking-wider mt-0.5 shrink-0 ${t.role === "user" ? "text-accent" : "text-primary"}`}>
                     {t.role === "user" ? "You" : "AI"}
                   </span>
