@@ -18,6 +18,9 @@ import AdminLayout from "./pages/admin/AdminLayout";
 import Dashboard from "./pages/admin/Dashboard";
 import VoiceCalls from "./pages/admin/VoiceCalls";
 import Contacts from "./pages/admin/Contacts";
+import OrgJobs from "./pages/admin/OrgJobs";
+import OrgClients from "./pages/admin/OrgClients";
+import OrgApplications from "./pages/admin/OrgApplications";
 import AdminUsers from "./pages/admin/AdminUsers";
 
 const queryClient = new QueryClient();
@@ -49,6 +52,9 @@ const App = () => (
                   <Route path="/admin/calls" element={<VoiceCalls />} />
                   <Route path="/admin/contacts" element={<Contacts />} />
                   <Route path="/admin/users" element={<AdminUsers />} />
+                  <Route path="/admin/jobs" element={<OrgJobs />} />
+                  <Route path="/admin/clients" element={<OrgClients />} />
+                  <Route path="/admin/applications" element={<OrgApplications />} />
                 </Route>
               </Route>
 
