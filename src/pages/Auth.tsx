@@ -26,6 +26,32 @@ const getPasswordStrength = (pw: string): { label: string; color: string; width:
   return { label: "Very Strong", color: "bg-green-600", width: "100%" };
 };
 
+const PasswordInput = ({
+  id, value, onChange, show, onToggle, minLength,
+}: {
+  id: string; value: string; onChange: (v: string) => void; show: boolean; onToggle: () => void; minLength?: number;
+}) => (
+  <div className="relative">
+    <Input
+      id={id}
+      type={show ? "text" : "password"}
+      required
+      minLength={minLength}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="pr-10"
+    />
+    <button
+      type="button"
+      onClick={onToggle}
+      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
+      aria-label={show ? "Hide password" : "Show password"}
+    >
+      {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+    </button>
+  </div>
+);
+
 const Auth = () => {
   const { user, isLoading } = useAuth();
   const { toast } = useToast();
@@ -108,32 +134,6 @@ const Auth = () => {
       setShowForgot(false);
     }
   };
-
-  const PasswordInput = ({
-    id, value, onChange, show, onToggle, minLength,
-  }: {
-    id: string; value: string; onChange: (v: string) => void; show: boolean; onToggle: () => void; minLength?: number;
-  }) => (
-    <div className="relative">
-      <Input
-        id={id}
-        type={show ? "text" : "password"}
-        required
-        minLength={minLength}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="pr-10"
-      />
-      <button
-        type="button"
-        onClick={onToggle}
-        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
-        aria-label={show ? "Hide password" : "Show password"}
-      >
-        {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-      </button>
-    </div>
-  );
 
   if (showForgot) {
     return (
