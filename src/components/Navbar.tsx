@@ -31,6 +31,16 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handler);
   }, [mobileOpen]);
 
+  // Lock body scroll when mobile menu open
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [mobileOpen]);
+
   // Close on outside click
   useEffect(() => {
     if (!mobileOpen) return;
@@ -66,7 +76,7 @@ const Navbar = () => {
       }`}
     >
       <div className="container mx-auto flex items-center justify-between h-16 px-4" ref={mobileMenuRef}>
-        <Link to="/" className="flex items-center gap-2">
+        <Link to="/" className="flex items-center gap-2 min-h-[48px]">
           <img src={logo} alt="JobCastAI logo — AI Voice Recruiting" className="h-20" />
         </Link>
 
@@ -123,47 +133,71 @@ const Navbar = () => {
         </button>
       </div>
 
-      {/* Mobile menu */}
+      {/* Full-screen mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
             id="mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border/50 px-4 pb-4 overflow-hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeInOut" }}
+            className="md:hidden fixed inset-0 top-16 bg-background/98 backdrop-blur-xl z-40 flex flex-col"
           >
-            {navLinks.map((link) =>
-              renderLink(
-                link,
-                "block py-3 text-muted-foreground hover:text-foreground transition-colors min-h-[44px] flex items-center",
-                () => setMobileOpen(false)
-              )
-            )}
-            {!authLoading && (
-              user ? (
-                <Link
-                  to="/admin"
+            <div className="flex-1 flex flex-col justify-center items-center gap-2 px-6">
+              {navLinks.map((link) =>
+                renderLink(
+                  link,
+                  "block py-4 text-lg font-display font-medium text-foreground hover:text-primary transition-colors min-h-[48px] flex items-center justify-center w-full text-center",
+                  () => setMobileOpen(false)
+                )
+              )}
+
+              <div className="w-full max-w-xs border-t border-border/30 my-4" />
+
+              {!authLoading && (
+                user ? (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center gap-2 py-4 text-lg font-display font-medium text-foreground hover:text-primary transition-colors min-h-[48px] w-full"
+                  >
+                    <LayoutDashboard className="h-5 w-5" />
+                    Dashboard
+                  </Link>
+                ) : (
+                  <Link
+                    to="/auth"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center gap-2 py-4 text-lg font-display font-medium text-foreground hover:text-primary transition-colors min-h-[48px] w-full"
+                  >
+                    <LogIn className="h-5 w-5" />
+                    Login
+                  </Link>
+                )
+              )}
+
+              {isHome ? (
+                <a
+                  href="#contact"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 py-3 text-muted-foreground hover:text-foreground transition-colors min-h-[44px]"
+                  className="mt-4 px-8 py-3 rounded-lg bg-primary text-primary-foreground text-base font-medium hover:bg-primary/90 transition-colors min-h-[48px] flex items-center justify-center w-full max-w-xs"
                 >
-                  <LayoutDashboard className="h-4 w-4" />
-                  Dashboard
-                </Link>
+                  Book a Call
+                </a>
               ) : (
                 <Link
-                  to="/auth"
+                  to="/#contact"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 py-3 text-muted-foreground hover:text-foreground transition-colors min-h-[44px]"
+                  className="mt-4 px-8 py-3 rounded-lg bg-primary text-primary-foreground text-base font-medium hover:bg-primary/90 transition-colors min-h-[48px] flex items-center justify-center w-full max-w-xs"
                 >
-                  <LogIn className="h-4 w-4" />
-                  Login
+                  Book a Call
                 </Link>
-              )
-            )}
-            <div className="flex items-center justify-between pt-2 border-t border-border/30 mt-2">
-              <span className="text-xs text-muted-foreground">Theme</span>
+              )}
+            </div>
+
+            <div className="flex items-center justify-center gap-3 pb-8 pt-4 border-t border-border/30 mx-6">
+              <span className="text-sm text-muted-foreground">Theme</span>
               <ThemeToggle />
             </div>
           </motion.div>
