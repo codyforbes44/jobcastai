@@ -1,13 +1,14 @@
-import { useAdminStats } from "@/hooks/useAdminData";
+import { useAdminStats, useOrgStats } from "@/hooks/useAdminData";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Phone, Mail, Users, RefreshCw, TrendingUp, TrendingDown, AlertCircle } from "lucide-react";
+import { Phone, Mail, Users, RefreshCw, TrendingUp, TrendingDown, AlertCircle, Building2 } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 import { format } from "date-fns";
 
 const Dashboard = () => {
   const { data, isLoading, isError, refetch, dataUpdatedAt } = useAdminStats();
+  const { data: orgData, isLoading: orgLoading, isError: orgError, refetch: orgRefetch } = useOrgStats();
 
   if (isError) {
     return (
@@ -42,13 +43,25 @@ const Dashboard = () => {
     );
   };
 
+  // Build org stat cards from the API response
+  const orgStatCards = orgData
+    ? Object.entries(orgData)
+        .filter(([, v]) => typeof v === "number" || typeof v === "string")
+        .map(([key, value]) => ({
+          label: key
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, (c) => c.toUpperCase()),
+          value,
+        }))
+    : [];
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-xl sm:text-2xl font-display font-bold">Overview</h2>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {dataUpdatedAt > 0 && <span>Updated {format(new Date(dataUpdatedAt), "HH:mm")}</span>}
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => refetch()} disabled={isLoading}>
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { refetch(); orgRefetch(); }} disabled={isLoading}>
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
           </Button>
         </div>
@@ -88,6 +101,54 @@ const Dashboard = () => {
         )}
       </div>
 
+      {/* Organization Stats */}
+      {(orgLoading || orgStatCards.length > 0 || orgError) && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-muted-foreground" />
+            <h3 className="text-sm sm:text-base font-semibold text-muted-foreground">Organization Stats</h3>
+          </div>
+          {orgError ? (
+            <Card>
+              <CardContent className="flex items-center gap-2 py-4 px-4 text-sm text-muted-foreground">
+                <AlertCircle className="w-4 h-4 text-destructive" />
+                Failed to load organization stats.
+                <Button variant="ghost" size="sm" className="ml-auto h-7" onClick={() => orgRefetch()}>
+                  <RefreshCw className="w-3 h-3 mr-1" /> Retry
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {orgLoading
+                ? Array.from({ length: 3 }).map((_, i) => (
+                    <Card key={i}>
+                      <CardHeader className="flex flex-row items-center justify-between pb-2 px-4 pt-4">
+                        <Skeleton className="h-4 w-28" />
+                        <Skeleton className="h-5 w-5 rounded" />
+                      </CardHeader>
+                      <CardContent className="px-4 pb-4">
+                        <Skeleton className="h-8 w-16" />
+                      </CardContent>
+                    </Card>
+                  ))
+                : orgStatCards.map((c) => (
+                    <Card key={c.label}>
+                      <CardHeader className="flex flex-row items-center justify-between pb-2 px-4 pt-4">
+                        <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">{c.label}</CardTitle>
+                        <Building2 className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
+                      </CardHeader>
+                      <CardContent className="px-4 pb-4">
+                        <span className="text-2xl sm:text-3xl font-bold">{String(c.value)}</span>
+                      </CardContent>
+                    </Card>
+                  ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Charts */}
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
         <Card>
           <CardHeader className="px-4 pt-4 pb-2">
