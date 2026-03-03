@@ -1,33 +1,37 @@
 
 
-## Plan: Integrate External Organization Stats into Admin Dashboard
+## Plan: Full Organization API Integration (Jobs, Clients, Applications, Stats)
 
 ### Overview
-Create an edge function to securely proxy the external organization API (hiding the API key), add a React Query hook to fetch from it, and display the data as additional stat cards on the dashboard.
+Expand the current single-endpoint proxy into a generic organization API proxy supporting all 4 endpoints, then build dedicated admin pages for Jobs, Clients, and Applications with the same quality patterns (tables, search, pagination, skeletons, error states) already used throughout the dashboard.
 
-### Step 1: Store the external API key as a secret
-- Use the `add_secret` tool to store `ORG_API_KEY` with the value provided
-- Also store `ORG_API_URL` = `https://auwhcdpppldjlcaxzsme.supabase.co/functions/v1/organization-api/stats`
+### Step 1: Refactor edge function to generic proxy
+- Modify `supabase/functions/organization-stats-proxy/index.ts` (or rename conceptually) to accept a `path` query parameter
+- Validate the path is one of: `stats`, `jobs`, `clients`, `applications`
+- Construct the URL as `ORG_API_URL + "/" + path` (update `ORG_API_URL` secret to the base URL without `/stats`)
+- Keep existing auth + admin role check unchanged
 
-### Step 2: Create edge function `organization-stats-proxy`
-- File: `supabase/functions/organization-stats-proxy/index.ts`
-- Reads `ORG_API_KEY` and `ORG_API_URL` from secrets
-- Validates the caller is an authenticated admin (using `getClaims()` + `has_role` check via Supabase client)
-- Fetches from the external API with the `x-api-key` header
-- Returns the JSON response with CORS headers
-- Add to `supabase/config.toml` with `verify_jwt = false`
+### Step 2: Update `ORG_API_URL` secret
+- Change value to the base URL (without the `/stats` suffix) so paths can be appended dynamically
 
-### Step 3: Add `useOrgStats` hook
-- In `src/hooks/useAdminData.ts`, add a new hook that calls the edge function via `supabase.functions.invoke('organization-stats-proxy')`
-- React Query with same patterns (staleTime, retry, error handling)
+### Step 3: Add data hooks in `useAdminData.ts`
+- Refactor `useOrgStats` to pass `path: "stats"` to the proxy
+- Add `useOrgJobs`, `useOrgClients`, `useOrgApplications` hooks — each calls the same edge function with its respective path
+- All hooks follow existing React Query patterns (staleTime, retry, error handling)
 
-### Step 4: Update Dashboard to display org stats
-- In `src/pages/admin/Dashboard.tsx`, call `useOrgStats()` alongside existing `useAdminStats()`
-- Render additional stat cards in a new section below the existing ones (or merged into the grid depending on the shape of the API response)
-- Include skeleton loading and error states matching existing patterns
+### Step 4: Create admin pages
+- **`src/pages/admin/OrgJobs.tsx`** — Table view of jobs with search, pagination, detail dialog
+- **`src/pages/admin/OrgClients.tsx`** — Table view of clients with search, pagination
+- **`src/pages/admin/OrgApplications.tsx`** — Table view of applications with search, pagination, status badges
+- Each page follows exact same patterns as `VoiceCalls.tsx` and `Contacts.tsx` (skeletons, empty states, error states, debounced search)
+
+### Step 5: Wire up routing and navigation
+- Add routes in `App.tsx`: `/admin/jobs`, `/admin/clients`, `/admin/applications`
+- Add nav items in `AdminLayout.tsx` with appropriate icons (Briefcase, Building2, FileText)
 
 ### Technical Details
-- The API key is never exposed to the client — only the edge function has access
-- The edge function enforces admin-only access
-- Since I don't know the exact response shape, I'll fetch it from the edge function after deployment to determine the card layout
+- Single edge function handles all 4 endpoints via path parameter — no duplication
+- Path whitelist prevents arbitrary URL access through the proxy
+- Since the API response shapes are unknown, I'll deploy first, call each endpoint to inspect the response, then build properly typed table columns
+- The dashboard's existing org stats section continues working via the same proxy
 
